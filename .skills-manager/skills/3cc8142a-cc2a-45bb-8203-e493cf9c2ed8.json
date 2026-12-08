@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "3cc8142a-cc2a-45bb-8203-e493cf9c2ed8",
+  "path": "literature-figure-svg",
+  "path_key": "literature-figure-svg",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/bossccc1999-hue/literature-figure-svg",
+    "subpath": null,
+    "branch": null
+  }
+}
