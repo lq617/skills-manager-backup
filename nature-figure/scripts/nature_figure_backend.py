@@ -7,6 +7,11 @@ import argparse
 import json
 import os
 import sys
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
 from pathlib import Path
 
 
@@ -39,7 +44,7 @@ def write_config(path: Path, data: dict) -> None:
 
 def get_backend(path: Path) -> int:
     backend = read_config(path).get("backend")
-    if backend in VALID_BACKENDS:
+    if isinstance(backend, str) and backend in VALID_BACKENDS:
         print(backend)
         return 0
     return 1

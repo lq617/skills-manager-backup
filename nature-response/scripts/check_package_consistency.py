@@ -7,6 +7,11 @@ import argparse
 import json
 import re
 import sys
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Iterable
@@ -43,13 +48,14 @@ def read_latex_project(path: Path, ancestors: tuple[Path, ...] = ()) -> str:
         if not raw_target or "\\" in raw_target:
             return match.group(0)
         target = Path(raw_target)
-        if not target.suffix:
-            target = target.with_suffix(".tex")
         if not target.is_absolute():
             target = path.parent / target
-        if not target.is_file():
+        # LaTeX tries name.tex first and then the literal name, so "sec1.final" is sec1.final.tex.
+        candidates = [target] if target.suffix == ".tex" else [target.with_name(target.name + ".tex"), target]
+        found = next((candidate for candidate in candidates if candidate.is_file()), None)
+        if found is None:
             return match.group(0)
-        return read_latex_project(target, (*ancestors, path))
+        return read_latex_project(found, (*ancestors, path))
 
     return INPUT_PATTERN.sub(expand, text)
 

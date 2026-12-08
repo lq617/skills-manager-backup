@@ -19,6 +19,11 @@ import json
 import math
 import os
 import sys
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
 import tempfile
 from dataclasses import asdict, dataclass, field
 from itertools import combinations
@@ -718,6 +723,15 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     if not 0 <= args.min_overlap_ratio <= 1:
         print("error: --min-overlap-ratio must be between 0 and 1", file=sys.stderr)
+        return 2
+    try:
+        with args.pdf.open("rb") as handle:
+            is_pdf = b"%PDF-" in handle.read(1024)  # the spec allows junk before the header
+    except OSError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if not is_pdf:
+        print(f"error: not a PDF file (missing %PDF- header): {args.pdf}", file=sys.stderr)
         return 2
     try:
         result = audit_pdf(
